@@ -1,0 +1,32 @@
+from datetime import datetime
+
+# این کلاس اصلیه که قراره درخواست رو پردازش کنه
+class Server:
+    def handle_request(self, request):
+        return f"درخواست '{request}' با موفقیت پردازش شد."
+
+# این کلاس Proxy هست که به جای دسترسی مستقیم به سرور، اول کارهای اضافی مثل لاگ‌گیری رو انجام میده
+class ServerProxy:
+    def __init__(self, real_server):
+        self.real_server = real_server
+
+    def handle_request(self, request):
+        self.log_request(request)  # کار اضافه قبل از فراخوانی اصلی
+        result = self.real_server.handle_request(request)  # فراخوانی اصلی
+        self.log_result(result)    # کار اضافه بعد از فراخوانی
+        return result
+
+    def log_request(self, request):
+        print(f"[{datetime.now()}] درخواست دریافت شد: {request}")
+
+    def log_result(self, result):
+        print(f"[{datetime.now()}] نتیجه پردازش: {result}")
+
+# استفاده از سیستم
+if __name__ == "__main__":
+    server = Server()
+    proxy = ServerProxy(server)  # به جای استفاده مستقیم از Server، از Proxy استفاده می‌کنیم
+
+    # چند درخواست تستی
+    print(proxy.handle_request("دریافت لیست کاربران"))
+    print(proxy.handle_request("ثبت کاربر جدید"))
