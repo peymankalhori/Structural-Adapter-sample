@@ -1,0 +1,53 @@
+import json
+import xml.etree.ElementTree as ET
+
+# کلاس موتور تحلیلی (Target)
+class DataAnalyzer:
+    def analyze(self, json_data):
+        print("🔍 در حال تحلیل داده‌ها...")
+        data = json.loads(json_data)
+        print(f"تعداد آیتم‌ها: {len(data['items'])}")
+
+# کلاس منبع XML (Adaptee)
+class XMLDataSource:
+    def get_data_in_xml(self):
+        return """
+        <data>
+            <items>
+                <item>کتاب</item>
+                <item>خودکار</item>
+                <item>دفتر</item>
+            </items>
+        </data>
+        """
+
+# کلاس آداپتور (Adapter)
+class XMLtoJSONAdapter:
+    def __init__(self, xml_source):
+        self.xml_source = xml_source
+
+    def get_data_in_json(self):
+        xml_data = self.xml_source.get_data_in_xml()
+        
+        # تبدیل XML به دیکشنری
+        root = ET.fromstring(xml_data)
+        items = [item.text for item in root.find('items')]
+        data_dict = {"items": items}
+        
+        # دیکشنری به JSON
+        return json.dumps(data_dict, ensure_ascii=False)
+
+# استفاده در عمل
+if __name__ == "__main__":
+    # ساخت منبع XML
+    xml_source = XMLDataSource()
+    
+    # ساخت آداپتور
+    adapter = XMLtoJSONAdapter(xml_source)
+    
+    # ساخت موتور تحلیلی
+    analyzer = DataAnalyzer()
+    
+    # استفاده از آداپتور برای ارسال داده به موتور
+    json_data = adapter.get_data_in_json()
+    analyzer.analyze(json_data)
