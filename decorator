@@ -1,0 +1,51 @@
+from abc import ABC, abstractmethod
+
+# Component
+class WebPage(ABC):
+    @abstractmethod
+    def display(self):
+        pass
+
+# Concrete Component
+class HomePage(WebPage):
+    def display(self):
+        return "🏠 صفحه اصلی - همه می‌توانند این صفحه را ببینند."
+
+class DashboardPage(WebPage):
+    def display(self):
+        return "📊 داشبورد - فقط کاربران لاگین کرده می‌توانند این صفحه را ببینند."
+
+# Decorator Base
+class PageDecorator(WebPage):
+    def __init__(self, page):
+        self._page = page
+
+    def display(self):
+        return self._page.display()
+
+# Concrete Decorator: افزودن لایه امنیتی
+class AuthenticatedPageDecorator(PageDecorator):
+    def __init__(self, page, user_logged_in):
+        super().__init__(page)
+        self.user_logged_in = user_logged_in
+
+    def display(self):
+        if not self.user_logged_in:
+            return "🚫 دسترسی ممنوع! لطفاً ابتدا وارد سیستم شوید."
+        return self._page.display()
+
+# استفاده
+if __name__ == "__main__":
+    home = HomePage()
+    dashboard = DashboardPage()
+
+    # صفحه آزاد
+    print(home.display())
+
+    # صفحه محافظت‌شده بدون لاگین
+    secure_dashboard = AuthenticatedPageDecorator(dashboard, user_logged_in=False)
+    print(secure_dashboard.display())
+
+    # صفحه محافظت‌شده با لاگین
+    secure_dashboard_logged_in = AuthenticatedPageDecorator(dashboard, user_logged_in=True)
+    print(secure_dashboard_logged_in.display())
